@@ -8,6 +8,12 @@ Spotword ships to Google Play as an Android App Bundle (`.aab`) built from `andr
   The Kotlin namespace stays `com.artkachenko.livetextfinder`.
 - `versionCode` and `versionName` live in `androidApp/build.gradle.kts`. Every upload needs a
   higher `versionCode`.
+- APKs are named `Spotword-<versionName>-<versionCode>-<channel>.apk`, where `dev` is the debug
+  build and `prod` the release build, for example
+  `androidApp/build/outputs/apk/debug/Spotword-1.0-1-dev.apk`. AGP has no public API for
+  output names, so this sets the internal `VariantOutputImpl.outputFileName`; if an AGP
+  upgrade removes it, the build keeps working with the default `androidApp-*.apk` names. The
+  App Bundle keeps its default name, since Play Console doesn't show it.
 - Release builds are shrunk and obfuscated with R8 (`isMinifyEnabled`, `isShrinkResources`).
   Library rules come with CameraX, ML Kit and Compose. `androidApp/proguard-rules.pro` adds
   only rules for demonstrated problems:
