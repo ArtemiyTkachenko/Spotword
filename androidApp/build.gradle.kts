@@ -1,3 +1,4 @@
+import com.android.build.api.variant.impl.VariantOutputImpl
 import java.util.Properties
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
@@ -19,6 +20,8 @@ dependencies {
     // Enables Compose inspection during Android debugging without entering release builds.
     debugImplementation(libs.compose.uiTooling)
 }
+
+private val APP_FILE_NAME = "Spotword"
 
 // Release signing values stay outside Git; see docs/release.md.
 val keystoreProperties = Properties().apply {
@@ -75,5 +78,25 @@ android {
     }
     buildFeatures {
         compose = true
+    }
+}
+
+// Names APKs Spotword-<versionName>-<versionCode>-<channel>.apk, where debug builds are "dev"
+// and release builds "prod". AGP exposes the output name only on its internal output class; if a
+// future AGP drops it, the cast fails quietly and the default names return.
+androidComponents {
+    onVariants { variant ->
+        val channel = when (variant.buildType) {
+            "debug" -> "dev"
+            "release" -> "prod"
+            else -> variant.name
+        }
+        variant.outputs.forEach { output ->
+            (output as? VariantOutputImpl)?.outputFileName?.set(
+                output.versionName.zip(output.versionCode) { name, code ->
+                    "$APP_FILE_NAME-$name-$code-$channel.apk"
+                },
+            )
+        }
     }
 }
